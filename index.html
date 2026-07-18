@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Diario de IMPACTO — Workbook Interactivo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#D4A017;--gold-light:#E8B84B;
+  --black:#0A0A0A;--dark:#141414;--dark2:#1E1E1E;--dark3:#2A2A2A;
+  --white:#FFFFFF;--gray:#888;--gray-light:#CCC;--gray-muted:#555;
+  --teal:#1DC5A0;--purple:#7F77DD;
+  --text-primary:#F0EFE8;--text-secondary:#A0998E;--text-muted:#665E55;
+  --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.14);
+  --radius:8px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--black);color:var(--text-primary);min-height:100vh;font-size:15px;line-height:1.6}
+.app{max-width:720px;margin:0 auto;padding-bottom:60px}
+
+/* HEADER */
+.header{background:var(--black);padding:24px 28px 20px;border-bottom:2px solid var(--gold)}
+.header-label{font-size:11px;font-weight:600;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.header-title{font-size:28px;font-weight:600;color:var(--white);line-height:1.2}
+.header-title span{color:var(--gold)}
+.header-save{font-size:11px;color:var(--teal);margin-top:6px;display:flex;align-items:center;gap:6px}
+.header-save::before{content:'●';font-size:8px}
+
+/* PROGRESS */
+.progress-bar{background:var(--dark);padding:14px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+.progress-track{flex:1;height:4px;background:var(--dark3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--teal));border-radius:2px;transition:width .4s ease}
+.progress-label{font-size:12px;color:var(--gray);white-space:nowrap;min-width:90px;text-align:right}
+
+/* NAV */
+.nav{display:flex;gap:6px;padding:14px 28px;overflow-x:auto;background:var(--dark);border-bottom:1px solid var(--border);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-pill{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border-strong);background:transparent;color:var(--text-secondary);transition:all .2s;white-space:nowrap;font-family:inherit}
+.nav-pill:hover{border-color:var(--gold);color:var(--gold)}
+.nav-pill.active{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.nav-pill.done{border-color:var(--teal);color:var(--teal)}
+
+/* SECTIONS */
+.section{display:none;padding:28px}
+.section.active{display:block}
+
+/* SECTION DIVIDER */
+.section-divider{background:var(--dark);border-radius:12px;overflow:hidden;margin-bottom:24px;border:1px solid var(--dark3)}
+.sec-div-inner{display:flex;align-items:stretch;min-height:96px}
+.sec-num{display:flex;align-items:center;justify-content:center;padding:0 28px;min-width:90px;background:var(--black)}
+.sec-num-text{font-size:48px;font-weight:700;line-height:1;background:linear-gradient(160deg,var(--purple),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-1px}
+.sec-divline{width:1px;background:var(--gold);opacity:.35;margin:16px 0;flex-shrink:0}
+.sec-text{padding:18px 22px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.sec-label{font-size:10px;font-weight:600;color:var(--gold);letter-spacing:.12em;text-transform:uppercase}
+.sec-title{font-size:19px;font-weight:600;color:var(--white);line-height:1.2}
+.sec-sub{font-size:13px;color:var(--gray);line-height:1.4}
+
+/* QUOTE */
+.quote-block{background:var(--dark);border:1px solid var(--dark3);border-radius:10px;padding:18px 22px;margin-bottom:20px;text-align:center}
+.quote-text{font-size:14px;font-style:italic;color:var(--white);line-height:1.7;margin-bottom:8px}
+.quote-author{font-size:11px;color:var(--gold);font-weight:600;letter-spacing:.04em}
+
+/* INTRO CARD */
+.intro-card{background:var(--dark);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:20px;font-size:13px;color:var(--text-secondary);line-height:1.6}
+.intro-card strong{color:var(--text-primary)}
+
+/* EXERCISE */
+.ex-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;margin-top:22px}
+.ex-badge{background:var(--dark3);border:1px solid var(--gold);border-radius:4px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;flex-shrink:0}
+.ex-title{font-size:15px;font-weight:500;color:var(--text-primary)}
+
+/* EXAMPLE */
+.example-box{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:14px}
+.example-label{font-size:10px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.example-text{font-size:13px;color:var(--text-secondary);font-style:italic;line-height:1.6}
+
+/* FIELD */
+.field{margin-bottom:16px}
+.field-label{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:7px;display:block;line-height:1.4}
+.field-hint{font-size:11px;color:var(--text-muted);margin-bottom:7px;line-height:1.4}
+textarea,input[type=text]{width:100%;background:var(--dark);border:1px solid var(--border-strong);border-radius:var(--radius);padding:10px 14px;font-size:13px;color:var(--text-primary);font-family:inherit;resize:vertical;line-height:1.6;transition:border-color .15s;min-height:80px}
+textarea:focus,input[type=text]:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(212,160,23,.12)}
+input[type=text]{min-height:auto;height:40px;resize:none}
+
+/* TABLE FIELD */
+.table-field{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px}
+.table-field th{background:var(--black);color:var(--gold);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;padding:9px 14px;text-align:left;border:1px solid var(--dark3)}
+.table-field td{border:1px solid var(--border);padding:0;vertical-align:top}
+.table-field td:first-child{width:38%;padding:10px 14px;background:var(--dark);color:var(--text-secondary);font-size:12px;line-height:1.4}
+.table-field td textarea{border:none;background:transparent;border-radius:0;min-height:60px;font-size:12px;padding:10px 14px}
+.table-field td textarea:focus{box-shadow:none}
+.table-field tr:nth-child(even) td:first-child{background:var(--dark2)}
+
+/* PROMPT BOX */
+.prompt-box{background:var(--dark);border:1px solid var(--dark3);border-top:2px solid var(--gold);border-radius:0 0 10px 10px;padding:16px 18px;margin-bottom:16px}
+.prompt-label{font-size:10px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.prompt-text{font-size:12px;color:var(--gray-light);font-family:'Menlo','Courier New',monospace;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.copy-btn{margin-top:12px;padding:6px 14px;background:transparent;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:11px;cursor:pointer;transition:all .2s;font-family:inherit;font-weight:500}
+.copy-btn:hover{background:var(--gold);color:var(--black)}
+.copy-btn.copied{background:var(--teal);border-color:var(--teal);color:var(--black)}
+
+/* CHECKLIST */
+.checklist{background:var(--black);border:1px solid var(--dark3);border-radius:10px;overflow:hidden;margin-top:28px}
+.checklist-header{padding:12px 18px;border-bottom:1px solid var(--dark3);display:flex;align-items:center;gap:8px}
+.checklist-icon{width:20px;height:20px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--black);font-weight:700;flex-shrink:0}
+.checklist-title{font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
+.check-item{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--dark3);cursor:pointer;transition:background .15s;user-select:none}
+.check-item:hover{background:var(--dark3)}
+.check-box{width:20px;height:20px;border-radius:4px;border:1px solid var(--gray-muted);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.check-box.checked{background:var(--teal);border-color:var(--teal)}
+.check-box.checked::after{content:'✓';color:var(--black);font-size:12px;font-weight:700}
+.check-text{font-size:13px;color:var(--text-secondary);line-height:1.4}
+.check-text.checked{text-decoration:line-through;color:var(--text-muted)}
+.victory-field{padding:14px 18px;border-top:1px solid var(--dark3)}
+.victory-label{font-size:11px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:6px;font-weight:500}
+.victory-label::before{content:'★';font-size:14px}
+.victory-field textarea{min-height:52px;background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:6px 0}
+.victory-field textarea:focus{box-shadow:none;border-color:var(--gold)}
+
+/* 7 DAYS */
+.day-row{display:flex;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.day-row:last-child{border-bottom:none}
+.day-num{width:36px;height:36px;border-radius:50%;background:var(--dark3);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text-secondary);flex-shrink:0;transition:all .2s;cursor:pointer;margin-top:2px}
+.day-num:hover{border-color:var(--gold);color:var(--gold)}
+.day-num.done{background:var(--teal);border-color:var(--teal);color:var(--black)}
+.day-content{flex:1}
+.day-action{font-size:13px;color:var(--text-primary);line-height:1.5;margin-bottom:8px}
+.day-note input{width:100%;min-height:auto;height:34px;font-size:12px;padding:6px 10px}
+
+/* KNOW LIST */
+.know-list{display:grid;gap:8px;margin:18px 0}
+.know-item{display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--dark);border:1px solid var(--dark3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;font-size:13px;color:var(--text-primary);line-height:1.4}
+.know-icon{color:var(--teal);font-weight:700;font-size:15px;flex-shrink:0}
+
+/* WELCOME */
+.welcome-title{font-size:22px;font-weight:600;color:var(--text-primary);margin-bottom:8px}
+.welcome-sub{font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:24px}
+.pillar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:24px}
+.pillar-card{background:var(--dark2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
+.pillar-letter{font-size:24px;font-weight:700;background:linear-gradient(160deg,var(--purple),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;flex-shrink:0;margin-top:1px}
+.pillar-name{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:2px}
+.pillar-desc{font-size:11px;color:var(--text-muted);line-height:1.4}
+
+/* STATS */
+.stats-card{background:var(--black);border:1px solid var(--dark3);border-top:2px solid var(--gold);border-radius:0 0 10px 10px;padding:22px;text-align:center;margin-top:24px}
+.stats-pct{font-size:40px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:6px}
+
+/* BUTTONS */
+.nav-buttons{display:flex;justify-content:space-between;margin-top:32px;gap:12px}
+.btn{padding:11px 24px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border-strong);background:transparent;color:var(--text-primary);transition:all .2s;font-family:inherit}
+.btn:hover{background:var(--dark3)}
+.btn.primary{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.btn.primary:hover{background:var(--gold-light)}
+.name-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--teal);color:var(--black);padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;z-index:999;pointer-events:none}
+.toast.show{opacity:1}
+
+@media(max-width:520px){
+  .section{padding:20px 16px}
+  .header{padding:18px 16px 16px}
+  .nav{padding:12px 16px}
+  .progress-bar{padding:12px 16px}
+  .pillar-grid{grid-template-columns:1fr 1fr}
+  .sec-num{min-width:70px;padding:0 18px}
+  .sec-num-text{font-size:38px}
+  .sec-title{font-size:16px}
+  .name-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div class="header-label">El Método IMPACTO · Workbook Interactivo</div>
+  <div class="header-title">Mi Diario de <span>IMPACTO</span></div>
+  <div class="header-save" id="save-status">Guardado automático activado</div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="progress-label" id="progress-label">Inicio</div>
+</div>
+
+<div class="nav">
+  <button class="nav-pill active" onclick="goTo(0)">Inicio</button>
+  <button class="nav-pill" onclick="goTo(1)">S1 · Diagnóstico</button>
+  <button class="nav-pill" onclick="goTo(2)">S2 · Mensaje</button>
+  <button class="nav-pill" onclick="goTo(3)">S3 · Presencia</button>
+  <button class="nav-pill" onclick="goTo(4)">S4 · Conexión</button>
+  <button class="nav-pill" onclick="goTo(5)">S5 · Maestría</button>
+  <button class="nav-pill" onclick="goTo(6)">S6 · Kit IA</button>
+  <button class="nav-pill" onclick="goTo(7)">Reto 7 días</button>
+  <button class="nav-pill" onclick="goTo(8)">Cierre</button>
+</div>
+
+<!-- S0 INICIO -->
+<div class="section active" id="sec-0">
+  <div class="quote-block" style="margin-bottom:24px">
+    <div class="quote-text">"Saber y no hacer, es todavía no saber."</div>
+    <div class="quote-author">— Wang Yangming, filósofo</div>
+  </div>
+  <div class="welcome-title">Bienvenido a tu workbook</div>
+  <div class="welcome-sub">Este no es un recurso para leer — es para usar. Cada sección está conectada al ebook y los bonos. Un ejercicio por día, en voz alta, con honestidad.</div>
+  <div class="pillar-grid">
+    <div class="pillar-card"><div class="pillar-letter">I</div><div><div class="pillar-name">Identidad</div><div class="pillar-desc">Despierta al comunicador que llevas dentro</div></div></div>
+    <div class="pillar-card"><div class="pillar-letter">M</div><div><div class="pillar-name">Mensaje</div><div class="pillar-desc">Ideas memorables que resuenan y persuaden</div></div></div>
+    <div class="pillar-card"><div class="pillar-letter">P</div><div><div class="pillar-name">Presencia</div><div class="pillar-desc">Autoridad y carisma desde el primer instante</div></div></div>
+    <div class="pillar-card"><div class="pillar-letter">A</div><div><div class="pillar-name">Atención</div><div class="pillar-desc">Captura la mente y el corazón de tu audiencia</div></div></div>
+    <div class="pillar-card"><div class="pillar-letter">C</div><div><div class="pillar-name">Conexión</div><div class="pillar-desc">Puentes de confianza y empatía genuina</div></div></div>
+    <div class="pillar-card"><div class="pillar-letter">T</div><div><div class="pillar-name">Tecnología</div><div class="pillar-desc">Usa la IA como co-piloto de tu comunicación</div></div></div>
+    <div class="pillar-card"><div class="pillar-letter">O</div><div><div class="pillar-name">Oratoria</div><div class="pillar-desc">Ritmo, pausas y melodía de tu voz</div></div></div>
+  </div>
+  <div class="field">
+    <label class="field-label">Mi compromiso personal — ¿por qué quiero mejorar mi comunicación y qué cambiará cuando lo logre?</label>
+    <textarea id="commitment" placeholder="Escribe en una sola frase tu por qué..." style="min-height:70px"></textarea>
+  </div>
+  <div class="name-row">
+    <div class="field"><label class="field-label">Mi nombre</label><input type="text" id="user-name" placeholder="Tu nombre"></div>
+    <div class="field"><label class="field-label">Fecha de inicio</label><input type="text" id="start-date" placeholder="dd/mm/aaaa"></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end">
+    <button class="btn primary" onclick="goTo(1)">Empezar — S1 Diagnóstico →</button>
+  </div>
+</div>
+
+<!-- S1 -->
+<div class="section" id="sec-1">
+  <div class="section-divider"><div class="sec-div-inner">
+    <div class="sec-num"><span class="sec-num-text">S1</span></div>
+    <div class="sec-divline"></div>
+    <div class="sec-text"><div class="sec-label">Tu punto de partida</div><div class="sec-title">Diagnóstico honesto</div><div class="sec-sub">¿Dónde estás hoy? · Cap. 1-2 del ebook</div></div>
+  </div></div>
+  <div class="intro-card">Antes de mejorar algo, necesitas saber desde dónde partes. Esta sección es tu fotografía comunicativa actual — <strong>sin filtros</strong>.</div>
+  <div class="ex-header"><div class="ex-badge">Ejercicio 1.1</div><div class="ex-title">Mi autoevaluación de comunicación</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Cuando me toca hablar en una reunión, siento el corazón acelerado y las manos frías. Pienso: van a juzgarme. Esto me hace hablar muy rápido y olvidar lo que iba a decir."</div></div>
+  <div class="field"><label class="field-label">¿Cómo te sientes cuando tienes que hablar frente a otros?</label><div class="field-hint">Describe las sensaciones físicas y los pensamientos que aparecen.</div><textarea id="s1_feel" placeholder='Ej: "La semana pasada presenté un informe. Me temblaba la voz y olvidé un dato clave."'></textarea></div>
+  <div class="field"><label class="field-label">Si pudieras mejorar UNA cosa en tu comunicación ahora mismo, ¿cuál sería y por qué?</label><div class="field-hint">Esta será tu prioridad durante las próximas semanas.</div><textarea id="s1_priority" style="min-height:65px"></textarea></div>
+  <div class="ex-header" style="margin-top:24px"><div class="ex-badge">Ejercicio 1.2</div><div class="ex-title">El costo oculto de mi silencio</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Hace dos meses, en una reunión con un cliente, tenía una idea que podría haber mejorado el proyecto. No hablé. La idea no llegó. El cliente no quedó satisfecho."</div></div>
+  <div class="field"><label class="field-label">Una oportunidad que se vio limitada porque no comuniqué con suficiente fuerza:</label><textarea id="s1_silence" style="min-height:65px"></textarea></div>
+  <div class="ex-header" style="margin-top:20px"><div class="ex-badge">Ejercicio Express</div><div class="ex-title">Mi frase de poder hoy</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"La idea más importante que quiero que las personas recuerden hoy es: mi opinión también importa."</div></div>
+  <div class="field"><label class="field-label">La idea más importante que quiero que las personas recuerden hoy es:</label><textarea id="s1_power" style="min-height:55px"></textarea></div>
+  <div class="checklist">
+    <div class="checklist-header"><div class="checklist-icon">✔</div><div class="checklist-title">Mis logros en esta sección</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Completé mi autoevaluación con honestidad</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Identifiqué mi área de mejora prioritaria</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Reconocí una oportunidad donde el silencio me costó algo</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Escribí mi frase de poder del día</div></div>
+    <div class="victory-field"><div class="victory-label">Mi victoria de hoy — por pequeña que sea, cuenta</div><textarea id="s1_victory" placeholder="Escríbela aquí..."></textarea></div>
+  </div>
+  <div class="nav-buttons"><button class="btn" onclick="goTo(0)">← Volver</button><button class="btn primary" onclick="goTo(2)">S2 Mensaje →</button></div>
+</div>
+
+<!-- S2 -->
+<div class="section" id="sec-2">
+  <div class="section-divider"><div class="sec-div-inner">
+    <div class="sec-num"><span class="sec-num-text">S2</span></div>
+    <div class="sec-divline"></div>
+    <div class="sec-text"><div class="sec-label">El mensaje con impacto</div><div class="sec-title">Tu arma secreta</div><div class="sec-sub">Claridad que mueve a la acción · Bono 1 y Cap. 4</div></div>
+  </div></div>
+  <div class="quote-block"><div class="quote-text">"La simplicidad es la máxima sofisticación."</div><div class="quote-author">— Leonardo da Vinci</div></div>
+  <div class="ex-header"><div class="ex-badge">Ejercicio 2.1</div><div class="ex-title">Destilando mi idea principal de esta semana</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Esta semana tengo que proponerle a mi jefe cambiar una herramienta. Idea central: implementar Asana mejorará nuestra coordinación."</div></div>
+  <div class="field"><label class="field-label">La comunicación más importante que tengo esta semana:</label><textarea id="s2_comm" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Mi idea central en UNA sola oración (sin conectores "y" ni "pero"):</label><textarea id="s2_idea" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">¿Por qué le importa esto a mi audiencia específica? (La explicación):</label><textarea id="s2_why"></textarea></div>
+  <div class="field"><label class="field-label">El ejemplo concreto que la ilustra y la hace memorable:</label><textarea id="s2_example"></textarea></div>
+  <div class="ex-header" style="margin-top:24px"><div class="ex-badge">Ejercicio 2.2</div><div class="ex-title">Mi frase de IMPACTO con IA</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Propongo cambiar a Asana. Explicación: nos reduce el tiempo de coordinación. Ejemplo: en el último proyecto perdimos 2 días por versiones duplicadas."</div></div>
+  <div class="field"><label class="field-label">Prompt que usé:</label><textarea id="s2_prompt_used" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Idea principal sugerida por la IA:</label><textarea id="s2_ai_idea" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Mi versión final (ajustada a mi voz real):</label><textarea id="s2_final" style="min-height:55px"></textarea></div>
+  <div style="font-size:14px;font-weight:500;color:var(--text-primary);margin:20px 0 10px">Página de práctica — Mi mensaje IMPACTO</div>
+  <table class="table-field">
+    <thead><tr><th>Parte del mensaje</th><th>Escribe aquí tu versión</th></tr></thead>
+    <tbody>
+      <tr><td>Idea principal:</td><td><textarea id="s2_t1"></textarea></td></tr>
+      <tr><td>Explicación:</td><td><textarea id="s2_t2"></textarea></td></tr>
+      <tr><td>Ejemplo:</td><td><textarea id="s2_t3"></textarea></td></tr>
+    </tbody>
+  </table>
+  <div class="field"><label class="field-label">Mi mensaje completo ensamblado (léelo en voz alta antes de usarlo):</label><textarea id="s2_full"></textarea></div>
+  <div class="checklist">
+    <div class="checklist-header"><div class="checklist-icon">✔</div><div class="checklist-title">Mis logros en esta sección</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Definí mi idea central para la semana</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Apliqué la fórmula de tres partes</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Usé IA para refinar mi mensaje</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Practiqué el mensaje en voz alta al menos 3 veces</div></div>
+    <div class="victory-field"><div class="victory-label">Mi victoria de hoy</div><textarea id="s2_victory" placeholder="..."></textarea></div>
+  </div>
+  <div class="nav-buttons"><button class="btn" onclick="goTo(1)">← S1</button><button class="btn primary" onclick="goTo(3)">S3 Presencia →</button></div>
+</div>
+
+<!-- S3 -->
+<div class="section" id="sec-3">
+  <div class="section-divider"><div class="sec-div-inner">
+    <div class="sec-num"><span class="sec-num-text">S3</span></div>
+    <div class="sec-divline"></div>
+    <div class="sec-text"><div class="sec-label">Tu presencia magnética</div><div class="sec-title">Desactiva el miedo</div><div class="sec-sub">Proyecta confianza real · Bono 2 y Cap. 2 y 5</div></div>
+  </div></div>
+  <div class="quote-block"><div class="quote-text">"La confianza no llega antes de actuar. Llega como resultado de actuar."</div><div class="quote-author">— Barbara De Angelis</div></div>
+  <div class="ex-header"><div class="ex-badge">Ejercicio 3.1</div><div class="ex-title">Mi plan de acción contra el miedo escénico</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Mi mayor miedo: quedarme en blanco durante una presentación. Nueva perspectiva: esos nervios son energía que puedo usar para estar más presente."</div></div>
+  <div class="field"><label class="field-label">Mi mayor fuente de ansiedad al comunicar:</label><textarea id="s3_fear" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">El reencuadre que más me resuena:</label><div class="field-hint">De amenaza a oportunidad / De ti a tu audiencia / De perfección a presencia</div><textarea id="s3_reframe" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Mi afirmación de identidad personal (no de resultado):</label><textarea id="s3_affirm" style="min-height:55px"></textarea></div>
+  <div class="ex-header" style="margin-top:24px"><div class="ex-badge">Ejercicio 3.2</div><div class="ex-title">Mi rutina pre-presentación</div></div>
+  <table class="table-field">
+    <thead><tr><th>Técnica</th><th>¿La practicaré? ¿Cómo?</th></tr></thead>
+    <tbody>
+      <tr><td>Respiración diafragmática (1-5 min)</td><td><textarea id="s3_r1"></textarea></td></tr>
+      <tr><td>Postura expansiva (2 min en privado)</td><td><textarea id="s3_r2"></textarea></td></tr>
+      <tr><td>Visualización de proceso (3 min)</td><td><textarea id="s3_r3"></textarea></td></tr>
+      <tr><td>Afirmación de identidad (2 min)</td><td><textarea id="s3_r4"></textarea></td></tr>
+    </tbody>
+  </table>
+  <div class="ex-header"><div class="ex-badge">Ejercicio 3.3</div><div class="ex-title">Practicando la recuperación elegante</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Me quedo en blanco a mitad de la presentación. Mi frase de recuperación: Permítanme reformular ese punto de otra manera..."</div></div>
+  <div class="field"><label class="field-label">Simulación IA practicada (describe el escenario y el feedback recibido):</label><textarea id="s3_sim"></textarea></div>
+  <div class="field"><label class="field-label">Mi frase de recuperación favorita del kit (memorízala):</label><textarea id="s3_phrase" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Cómo aplicaría esa frase en una situación específica de error:</label><textarea id="s3_apply" style="min-height:55px"></textarea></div>
+  <div class="checklist">
+    <div class="checklist-header"><div class="checklist-icon">✔</div><div class="checklist-title">Mis logros en esta sección</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Identifiqué mi nueva perspectiva sobre el miedo</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Practiqué una simulación completa con IA</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Definí y practiqué mi rutina pre-presentación</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Tengo mi frase de recuperación lista y memorizada</div></div>
+    <div class="victory-field"><div class="victory-label">Mi victoria de hoy</div><textarea id="s3_victory" placeholder="..."></textarea></div>
+  </div>
+  <div class="nav-buttons"><button class="btn" onclick="goTo(2)">← S2</button><button class="btn primary" onclick="goTo(4)">S4 Conexión →</button></div>
+</div>
+
+<!-- S4 -->
+<div class="section" id="sec-4">
+  <div class="section-divider"><div class="sec-div-inner">
+    <div class="sec-num"><span class="sec-num-text">S4</span></div>
+    <div class="sec-divline"></div>
+    <div class="sec-text"><div class="sec-label">Conectando y persuadiendo</div><div class="sec-title">Influencia auténtica</div><div class="sec-sub">La magia de conectar · Bono 3 y Cap. 7 y 8</div></div>
+  </div></div>
+  <div class="quote-block"><div class="quote-text">"Las personas olvidan datos. Pero rara vez olvidan cómo alguien las hizo sentir."</div><div class="quote-author">— Maya Angelou</div></div>
+  <div class="ex-header"><div class="ex-badge">Ejercicio 4.1</div><div class="ex-title">Mi análisis de audiencia y objetivo persuasivo</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Necesito convencer a mi equipo de adoptar una nueva herramienta. Audiencia: 5 personas escépticas. Objeción principal: no tenemos tiempo."</div></div>
+  <div class="field"><label class="field-label">La comunicación persuasiva que necesito realizar pronto:</label><textarea id="s4_comm" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Mi objetivo de persuasión (¿qué quiero que hagan, crean o sientan?):</label><textarea id="s4_goal" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Las 3 objeciones más probables de mi audiencia (resultado de sesión con IA):</label><textarea id="s4_obj"></textarea></div>
+  <div class="ex-header" style="margin-top:24px"><div class="ex-badge">Ejercicio 4.2</div><div class="ex-title">Mi argumento persuasivo (con IA)</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Objeción: no tenemos tiempo. Argumento: la herramienta se configura en 10 minutos y el ahorro desde la primera semana supera ese costo."</div></div>
+  <div class="field"><label class="field-label">Argumento AIDA generado y adaptado (escribe tu versión final):</label><textarea id="s4_aida"></textarea></div>
+  <div class="ex-header" style="margin-top:24px"><div class="ex-badge">Ejercicio 4.3</div><div class="ex-title">Mi mensaje empático y llamada a la acción</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Entiendo que todos estamos muy ocupados y aprender algo nuevo puede sonar abrumador. Por eso propongo hacer una prueba de solo 10 minutos esta semana."</div></div>
+  <div class="field"><label class="field-label">Inicio empático (que conecte con su situación o preocupación real):</label><textarea id="s4_empathy" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Mi propuesta o solución (enfocada en el beneficio para ellos):</label><textarea id="s4_prop" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Mi llamada a la acción (clara, concreta y sin ambigüedad):</label><textarea id="s4_cta" style="min-height:55px"></textarea></div>
+  <div class="checklist">
+    <div class="checklist-header"><div class="checklist-icon">✔</div><div class="checklist-title">Mis logros en esta sección</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Analicé a mi audiencia con sus objeciones reales</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Construí argumentos persuasivos con ayuda de IA</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Redacté mi inicio empático</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Tengo una llamada a la acción clara y concreta</div></div>
+    <div class="victory-field"><div class="victory-label">Mi victoria de hoy</div><textarea id="s4_victory" placeholder="..."></textarea></div>
+  </div>
+  <div class="nav-buttons"><button class="btn" onclick="goTo(3)">← S3</button><button class="btn primary" onclick="goTo(5)">S5 Maestría →</button></div>
+</div>
+
+<!-- S5 -->
+<div class="section" id="sec-5">
+  <div class="section-divider"><div class="sec-div-inner">
+    <div class="sec-num"><span class="sec-num-text">S5</span></div>
+    <div class="sec-divline"></div>
+    <div class="sec-text"><div class="sec-label">Maestría en acción</div><div class="sec-title">Aplica en todos los formatos</div><div class="sec-sub">Aplicación práctica real · Parte 3 del ebook</div></div>
+  </div></div>
+  <div class="ex-header"><div class="ex-badge">Ejercicio 5.1 · Formato 1</div><div class="ex-title">Mi próximo correo profesional clave</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Objetivo: conseguir una reunión con un cliente. Idea principal: nuestra solución puede reducir su tiempo de cierre de proyectos en un 30%."</div></div>
+  <div class="field"><label class="field-label">Objetivo del correo y audiencia:</label><textarea id="s5_email_goal" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Idea principal + explicación breve (estructura de 3 partes):</label><textarea id="s5_email_idea"></textarea></div>
+  <div class="field"><label class="field-label">Versión final del correo o sus puntos clave:</label><textarea id="s5_email_final" style="min-height:100px"></textarea></div>
+  <div class="ex-header" style="margin-top:24px"><div class="ex-badge">Ejercicio 5.1 · Formato 2</div><div class="ex-title">Mi próxima publicación en redes sociales</div></div>
+  <div class="example-box"><div class="example-label">Ejemplo</div><div class="example-text">"Plataforma: LinkedIn. Objetivo: posicionarme como referente en comunicación. Gancho: Las palabras difíciles no impresionan. La claridad sí."</div></div>
+  <div class="field"><label class="field-label">Plataforma, objetivo y audiencia:</label><textarea id="s5_post_ctx" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Gancho de primera línea (máx. 15 palabras):</label><textarea id="s5_post_hook" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Cuerpo del post completo:</label><textarea id="s5_post_body" style="min-height:100px"></textarea></div>
+  <div class="field"><label class="field-label">Cierre y llamada a la acción:</label><textarea id="s5_post_cta" style="min-height:55px"></textarea></div>
+  <div class="ex-header" style="margin-top:24px"><div class="ex-badge">Ejercicio 5.2</div><div class="ex-title">Mi análisis de una comunicación reciente</div></div>
+  <div class="field"><label class="field-label">Comunicación que quiero analizar:</label><textarea id="s5_analyze" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Mi objetivo de mejora específico:</label><textarea id="s5_improve" style="min-height:55px"></textarea></div>
+  <div class="field"><label class="field-label">Retroalimentación clave que recibí de la IA:</label><textarea id="s5_ai_fb"></textarea></div>
+  <div class="field"><label class="field-label">Mis aprendizajes y qué haré diferente la próxima vez:</label><textarea id="s5_learn"></textarea></div>
+  <div class="ex-header" style="margin-top:24px"><div class="ex-badge">Ejercicio 5.3</div><div class="ex-title">Mi plan de 30 días</div></div>
+  <table class="table-field">
+    <thead><tr><th>Semana</th><th>Mis acciones concretas</th></tr></thead>
+    <tbody>
+      <tr><td>Semana 1 · Diagnóstico y base sólida</td><td><textarea id="s5_w1" placeholder="Autoconocimiento, estructura básica del mensaje, manejo inicial del miedo"></textarea></td></tr>
+      <tr><td>Semana 2 · Mensaje y presencia</td><td><textarea id="s5_w2" placeholder="Pulir el mensaje, practicar presencia escénica, usar IA para simulaciones"></textarea></td></tr>
+      <tr><td>Semana 3 · Conexión y aplicación real</td><td><textarea id="s5_w3" placeholder="Persuasión, conexión, aplicar en situaciones reales"></textarea></td></tr>
+      <tr><td>Semana 4 · Maestría y IA avanzada</td><td><textarea id="s5_w4" placeholder="Integrar todo, IA como mentor, plan de continuidad"></textarea></td></tr>
+    </tbody>
+  </table>
+  <div class="checklist">
+    <div class="checklist-header"><div class="checklist-icon">✔</div><div class="checklist-title">Mis logros en esta sección</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Apliqué el método a un correo o publicación real</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Analicé una comunicación con retroalimentación de IA</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Planifiqué mis acciones para las 4 semanas</div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Identifiqué mi patrón de mejora principal</div></div>
+    <div class="victory-field"><div class="victory-label">Mi victoria de hoy</div><textarea id="s5_victory" placeholder="..."></textarea></div>
+  </div>
+  <div class="nav-buttons"><button class="btn" onclick="goTo(4)">← S4</button><button class="btn primary" onclick="goTo(6)">S6 Kit IA →</button></div>
+</div>
+
+<!-- S6 -->
+<div class="section" id="sec-6">
+  <div class="section-divider"><div class="sec-div-inner">
+    <div class="sec-num"><span class="sec-num-text">S6</span></div>
+    <div class="sec-divline"></div>
+    <div class="sec-text"><div class="sec-label">Tu kit de referencia rápida</div><div class="sec-title">Prompts esenciales</div><div class="sec-sub">Listos para personalizar · Todos los bonos</div></div>
+  </div></div>
+  <div class="prompt-box">
+    <div class="prompt-label">⚙ Bono 1 — Estructurar el mensaje</div>
+    <div class="prompt-text">"Actúa como estratega de comunicación. Necesito estructurar [tipo] sobre [tema]. Audiencia: [describe]. Objetivo: [acción deseada]. Construye: idea principal en 1 oración / explicación en 2-3 oraciones / ejemplo concreto."</div>
+    <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+  </div>
+  <div class="field"><label class="field-label">Mi versión personalizada:</label><textarea id="s6_p1" style="min-height:55px"></textarea></div>
+  <div class="prompt-box">
+    <div class="prompt-label">⚙ Bono 2 — Simular escenarios difíciles</div>
+    <div class="prompt-text">"Actúa como [entrevistador / audiencia escéptica / cliente difícil] para [contexto]. Hazme [3 preguntas difíciles / 2 objeciones / 1 interrupción agresiva]. Luego dame feedback honesto sobre mis respuestas."</div>
+    <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+  </div>
+  <div class="field"><label class="field-label">Mi versión personalizada:</label><textarea id="s6_p2" style="min-height:55px"></textarea></div>
+  <div class="prompt-box">
+    <div class="prompt-label">⚙ Bono 3 — Analizar audiencia y persuadir</div>
+    <div class="prompt-text">"Necesito persuadir a [audiencia] para que [objetivo]. Identifica sus 4 objeciones más probables. Para cada una: valida la preocupación / ofrece respuesta que aborde la objeción real."</div>
+    <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+  </div>
+  <div class="field"><label class="field-label">Mi versión personalizada:</label><textarea id="s6_p3" style="min-height:55px"></textarea></div>
+  <div class="prompt-box">
+    <div class="prompt-label">⚙ Mejora continua — Análisis post-comunicación</div>
+    <div class="prompt-text">"Acabo de dar [presentación / reunión / conversación]. Aquí está lo que ocurrió: [describe brevemente]. Ayúdame a identificar: qué funcionó / qué no funcionó / un ajuste concreto para la próxima vez."</div>
+    <button class="copy-btn" onclick="copyPrompt(this)">Copiar prompt</button>
+  </div>
+  <div class="field"><label class="field-label">Mi versión personalizada:</label><textarea id="s6_p4" style="min-height:55px"></textarea></div>
+  <div class="nav-buttons"><button class="btn" onclick="goTo(5)">← S5</button><button class="btn primary" onclick="goTo(7)">Reto 7 días →</button></div>
+</div>
+
+<!-- RETO 7 DÍAS -->
+<div class="section" id="sec-7">
+  <div class="section-divider"><div class="sec-div-inner">
+    <div class="sec-num"><span class="sec-num-text">7D</span></div>
+    <div class="sec-divline"></div>
+    <div class="sec-text"><div class="sec-label">Reto de comunicación</div><div class="sec-title">7 días de práctica</div><div class="sec-sub">Un paso concreto cada día</div></div>
+  </div></div>
+  <div class="intro-card">Toca el número del día cuando lo completes. Añade una nota rápida de lo que aprendiste u observaste.</div>
+  <div id="days-container"></div>
+  <div class="nav-buttons"><button class="btn" onclick="goTo(6)">← S6 Kit IA</button><button class="btn primary" onclick="goTo(8)">Cierre →</button></div>
+</div>
+
+<!-- CIERRE -->
+<div class="section" id="sec-8">
+  <div class="section-divider"><div class="sec-div-inner">
+    <div class="sec-num" style="padding:0 18px"><span class="sec-num-text" style="font-size:32px;letter-spacing:-1px;line-height:1.15">Tu<br>voz</span></div>
+    <div class="sec-divline"></div>
+    <div class="sec-text"><div class="sec-label">Sección final</div><div class="sec-title">El conocimiento que se aplica cambia</div><div class="sec-sub">El que solo se lee, informa.</div></div>
+  </div></div>
+  <div class="know-list">
+    <div class="know-item"><div class="know-icon">✔</div>Estructurar mis ideas con claridad antes de hablar</div>
+    <div class="know-item"><div class="know-icon">✔</div>Comunicar con seguridad incluso cuando siento nervios</div>
+    <div class="know-item"><div class="know-icon">✔</div>Conectar con mi audiencia a un nivel genuinamente humano</div>
+    <div class="know-item"><div class="know-icon">✔</div>Persuadir con ética y sin manipulación</div>
+    <div class="know-item"><div class="know-icon">✔</div>Usar la IA como aliada para amplificar mi voz, no para reemplazarla</div>
+  </div>
+  <div class="quote-block" style="margin:22px 0">
+    <div class="quote-text">"La comunicación ya no es un obstáculo. Es mi herramienta de liderazgo."</div>
+  </div>
+  <div class="field">
+    <label class="field-label">Mi testimonio personal al terminar este workbook</label>
+    <div class="field-hint">"Antes... Ahora... Lo que cambia en mi comunicación a partir de hoy es..."</div>
+    <textarea id="final_testimony" style="min-height:130px"></textarea>
+  </div>
+  <div class="stats-card">
+    <div style="font-size:12px;color:var(--gray);margin-bottom:10px">Progreso total del workbook</div>
+    <div class="stats-pct" id="final-pct">0%</div>
+    <div style="font-size:12px;color:var(--gray);margin-top:6px" id="final-desc">Secciones recorridas</div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn" onclick="goTo(7)">← Reto 7 días</button>
+    <button class="btn primary" onclick="completeWorkbook()">Completar workbook ✓</button>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS=[
+  'Define tu idea central de la semana y escríbela en una oración.',
+  'Practica ese mensaje en voz alta frente a un espejo o grabándote.',
+  'Usa IA para refinar el mensaje. Aplica una sugerencia concreta.',
+  'Comparte la idea con alguien real. Observa su reacción.',
+  'Aplica un argumento persuasivo en una situación de hoy.',
+  'Analiza una comunicación del día con retroalimentación de IA.',
+  'Refina tu mensaje con los aprendizajes de la semana. Compáralo con el del día 1.'
+];
+const LABELS=['Inicio','S1 Diagnóstico','S2 Mensaje','S3 Presencia','S4 Conexión','S5 Maestría','S6 Kit IA','Reto 7 días','Cierre'];
+const KEY='impacto_workbook_v1';
+let currentSec=0;
+let data={};
+
+function loadData(){
+  try{
+    const saved=localStorage.getItem(KEY);
+    if(saved) data=JSON.parse(saved);
+  }catch(e){data={};}
+}
+
+function saveData(){
+  document.querySelectorAll('textarea,input[type=text]').forEach(el=>{
+    if(el.id) data[el.id]=el.value;
+  });
+  document.querySelectorAll('.check-item').forEach((el,i)=>{
+    data['check_'+i]=el.querySelector('.check-box').classList.contains('checked');
+  });
+  data['daysDone']=getDaysDone();
+  data['currentSec']=currentSec;
+  try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){}
+  showToast('Guardado ✓');
+}
+
+function restoreData(){
+  document.querySelectorAll('textarea,input[type=text]').forEach(el=>{
+    if(el.id && data[el.id]!==undefined) el.value=data[el.id];
+  });
+  document.querySelectorAll('.check-item').forEach((el,i)=>{
+    if(data['check_'+i]){
+      el.querySelector('.check-box').classList.add('checked');
+      el.querySelector('.check-text').classList.add('checked');
+    }
+  });
+  if(data['daysDone']) restoreDays(data['daysDone']);
+  if(data['currentSec']) goTo(data['currentSec']);
+}
+
+function getDaysDone(){
+  const r=[];
+  document.querySelectorAll('.day-num').forEach(el=>r.push(el.classList.contains('done')));
+  return r;
+}
+
+function restoreDays(done){
+  document.querySelectorAll('.day-num').forEach((el,i)=>{
+    if(done[i]) el.classList.add('done');
+  });
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+let saveTimer;
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveData,1500);
+}
+
+function buildDays(){
+  const c=document.getElementById('days-container');
+  const prevNotes=DAYS.map((_,i)=>{
+    const el=document.getElementById('day_note_'+i);
+    return el?el.value:'';
+  });
+  const prevDone=getDaysDone();
+  c.innerHTML='';
+  DAYS.forEach((action,i)=>{
+    const done=prevDone[i]||false;
+    const row=document.createElement('div');
+    row.className='day-row';
+    row.innerHTML=`<div class="day-num${done?' done':''}" onclick="toggleDay(${i})" title="Marcar como completado">${done?'✓':i+1}</div>
+      <div class="day-content"><div class="day-action">${action}</div>
+      <div class="day-note"><input type="text" id="day_note_${i}" placeholder="Nota rápida de lo que observé..." value="${prevNotes[i]||''}"></div></div>`;
+    c.appendChild(row);
+    row.querySelector('input').addEventListener('input',scheduleSave);
+  });
+}
+
+function toggleDay(i){
+  buildDays();
+  const nums=document.querySelectorAll('.day-num');
+  const cur=nums[i];
+  const wasDone=cur.classList.contains('done');
+  if(!wasDone){cur.classList.add('done');cur.textContent='✓';}
+  else{cur.classList.remove('done');cur.textContent=i+1;}
+  saveData();
+  updateProgress();
+}
+
+function goTo(n){
+  document.querySelectorAll('.section').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.nav-pill').forEach((p,i)=>{
+    p.classList.remove('active','done');
+    if(i===n) p.classList.add('active');
+    else if(i<n&&i>0) p.classList.add('done');
+  });
+  currentSec=n; data['currentSec']=n;
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProgress(){
+  const pct=Math.round((currentSec/8)*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=LABELS[currentSec]||'';
+  const fp=document.getElementById('final-pct');
+  const fd=document.getElementById('final-desc');
+  if(fp) fp.textContent=pct+'%';
+  if(fd){
+    const doneDays=getDaysDone().filter(Boolean).length;
+    fd.textContent=`Sección ${currentSec} de 8 · ${doneDays} de 7 días completados`;
+  }
+}
+
+function toggleCheck(item){
+  const box=item.querySelector('.check-box');
+  const txt=item.querySelector('.check-text');
+  box.classList.toggle('checked');
+  txt.classList.toggle('checked');
+  scheduleSave();
+}
+
+function copyPrompt(btn){
+  const text=btn.previousElementSibling.textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='¡Copiado!'; btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='Copiar prompt';btn.classList.remove('copied');},2000);
+  }).catch(()=>{
+    btn.textContent='Selecciona y copia manualmente';
+    setTimeout(()=>btn.textContent='Copiar prompt',2500);
+  });
+}
+
+function completeWorkbook(){
+  saveData();
+  showToast('¡Workbook completado! 🎉');
+}
+
+// INIT
+loadData();
+buildDays();
+document.querySelectorAll('textarea,input[type=text]').forEach(el=>{
+  el.addEventListener('input',scheduleSave);
+});
+restoreData();
+updateProgress();
+</script>
+</body>
+</html>
